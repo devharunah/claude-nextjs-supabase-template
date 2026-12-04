@@ -117,6 +117,22 @@ Never push to `main`. Everything goes through a PR, and `main` stays deployable.
 
 CI runs on every PR and must be green before merge.
 
+## CI/CD
+
+| Workflow | When | What |
+|---|---|---|
+| `ci.yml` | Every PR, pushes to `main` and `staging` | Lint, typecheck, unit tests, build and Playwright run as parallel jobs. Require the single `ci` gate check in branch protection |
+| `deploy.yml` | Every PR, and after CI passes on `main` | A Vercel preview per PR (its URL is commented on the PR), then production. A smoke test runs after each deploy |
+| `dependabot.yml` | Weekly | Grouped npm minor and patch updates, and GitHub Actions updates |
+
+Setup is shared through `.github/actions/setup`, which installs pnpm from `packageManager` and Node 22.
+
+To turn deploys on:
+1. Create the Vercel project and leave its Git integration disconnected, so this workflow is the only path to production.
+2. Add the repository secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`. The two IDs are in `.vercel/project.json` after `vercel link`.
+
+Until those secrets exist, the deploy job skips and CI stays green.
+
 ## What the harness adds
 
 `.claude/` carries subagents, slash commands, skills, rules and hooks, vendored from
